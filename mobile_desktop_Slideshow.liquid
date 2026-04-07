@@ -1,0 +1,239 @@
+{% comment %}
+---------------------------------------------------------
+Copyright © 2025 Avonix Studio. All rights reserved.
+Unauthorized copying, modification, distribution, or use
+of this code or any portion of it, is strictly prohibited.
+Violators will be prosecuted to the fullest extent of the law.
+For inquiries or permissions, contact +91 8860328508
+---------------------------------------------------------
+{% endcomment %}
+
+{%- liquid
+  assign first_slide = section.blocks.first
+  assign desktop_width = first_slide.settings.slide_desktop.width | default: 1920
+  assign desktop_height = first_slide.settings.slide_desktop.height | default: 640
+  assign mobile_width = first_slide.settings.slide_mobile.width | default: 750
+  assign mobile_height = first_slide.settings.slide_mobile.height | default: 1100
+  assign unique_id = section.id
+  assign autoplay_speed = section.settings.autoplay_speed
+  assign bullet_color = section.settings.bullet_color
+  assign active_bullet_color = section.settings.active_bullet_color
+-%}
+
+<style>
+  .autoplay-slideshow-{{ unique_id }} {
+    width: 100%;
+    position: relative;
+    --slide-aspect: {{ desktop_width }} / {{ desktop_height }};
+    --slide-aspect-mobile: {{ mobile_width }} / {{ mobile_height }};
+  }
+
+  .autoplay-slideshow-{{ unique_id }} .swiper-wrapper {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--slide-aspect);
+    position: relative;
+  }
+
+  @media screen and (max-width: 749px) {
+    .autoplay-slideshow-{{ unique_id }} .swiper-wrapper {
+      aspect-ratio: var(--slide-aspect-mobile);
+    }
+  }
+
+  .swiper-slide.swiper-slide-{{ unique_id }} {
+    width: 100%;
+    height: 100%;
+  }
+
+  .swiper-slide.swiper-slide-{{ unique_id }} img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* --- CHANGED SECTION: Positioning the pagination above the image --- */
+  .autoplay-slideshow-{{ unique_id }} .swiper-pagination {
+    position: absolute;       /* Absolute so it overlays */
+    bottom: 20px;             /* Distance from the bottom of the image */
+    left:  50% !important; 
+    transform: translateX(-50%);
+    z-index: 10;              /* Ensures it stays on top of the image */
+    margin-top: 0;            /* Remove the top margin */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+  }
+
+  .autoplay-slideshow-{{ unique_id }} .swiper-pagination.swiper-pagination-bullets {
+    opacity: 1;
+  }
+
+  .autoplay-slideshow-{{ unique_id }} .swiper-pagination-bullet {
+    width: 16px;
+    height: 8px;
+    border-radius: 6px;
+    background-color: {{ bullet_color }};
+    transition: all 0.5s ease-in-out;
+    opacity: 0.7;             /* Slight transparency for a modern look */
+  }
+
+   .autoplay-slideshow-{{ unique_id }} .swiper-pagination-bullet-active {
+    width: 32px;
+    background-color: {{ active_bullet_color }};
+    opacity: 1;
+  }
+
+  @media screen and (max-width: 640px) {
+    .autoplay-slideshow-{{ unique_id }} .swiper-pagination {
+      bottom: 10px;           /* Closer to edge on mobile */
+    }
+    .autoplay-slideshow-{{ unique_id }} .swiper-pagination-bullet {
+      width: 12px;
+      height: 6px;
+    }
+    .autoplay-slideshow-{{ unique_id }} .swiper-pagination-bullet-active {
+      width: 24px;
+    }
+  }
+</style>
+
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+>
+
+<!-- Swiper -->
+<div class="swiper autoplay-slideshow-{{ unique_id }}">
+  <div class="swiper-wrapper swiper-wrapper-{{ unique_id }}">
+    {% for block in section.blocks %}
+      <div class="swiper-slide swiper-slide-{{ unique_id }}">
+        <a href="{{ block.settings.collection_link }}">
+          <picture>
+            <!-- Desktop image (min-width: 750px) -->
+            <source
+              media="(min-width: 750px)"
+              srcset="{{ block.settings.slide_desktop | image_url: width: 1920 }}"
+              width="1920"
+              height="640"
+            >
+            <!-- Mobile image (max-width: 749px) -->
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ block.settings.slide_mobile | image_url: width: 750 }}"
+              width="750"
+              height="1100"
+            >
+            <!-- Fallback image -->
+            <img
+              src="{{ block.settings.slide_desktop | image_url: width: 1920 }}"
+              alt="{{ block.settings.slide_desktop.alt | escape }}"
+              width="1920"
+              height="640"
+              loading="eager"
+            >
+          </picture>
+
+        </a>
+      </div>
+    {% endfor %}
+
+  </div>
+  <div class="swiper-pagination swiper-pagination-{{ unique_id }}"></div>
+
+</div>
+
+<!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer="defer"></script>
+
+<!-- Initialize Swiper -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var swiper = new Swiper(".autoplay-slideshow-{{ unique_id }}", {
+      spaceBetween: 30,
+      centeredSlides: true,
+      loop: false,
+      autoplay: {
+        delay: {{ autoplay_speed }},
+        disableOnInteraction: false,
+      },
+      pagination: {
+        el: ".swiper-pagination-{{ unique_id }}",
+        clickable: true,
+      },
+      on: {
+        init: function () {
+          console.log("Swiper initialized after DOM is ready.");
+        },
+      },
+    });
+  });
+</script>
+
+
+{% schema %}
+{
+  "name": "Autoplay Slideshow",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {"groups": ["header", "footer"]},
+  "settings": [
+        {
+          "type": "range",
+          "id": "autoplay_speed",
+          "label": "Rotate slides in ms",
+          "info": "1000ms = 1sec",
+          "min": 1000,
+          "max": 9000,
+          "step": 1000,
+          "default": 2000,
+          "unit": "ms"
+        },
+      {
+      "type": "color",
+      "id": "bullet_color",
+      "label": "Bullet Color",
+      "default": "#1e1e1e"
+      },
+     {
+      "type": "color",
+      "id": "active_bullet_color",
+      "label": "Active Bullet Color",
+      "default": "#0080FF"
+      }
+  ],
+  "blocks": [
+    {
+      "name": "Slide",
+      "type": "slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "slide_desktop",
+          "label": "Desktop Slide",
+          "info": "Recommended size: 1920x640px. Adjust size to your needs."
+        },
+        {
+          "type": "image_picker",
+          "id": "slide_mobile",
+          "label": "Mobile Slide",
+          "info": "Recommended size: 750x1100px. Adjust size to your needs."
+        },
+        {
+          "type": "url",
+          "id": "collection_link",
+          "label": "Collection Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Autoplay Slideshow"
+    }
+  ]
+}
+{% endschema %}

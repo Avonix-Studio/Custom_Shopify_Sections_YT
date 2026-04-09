@@ -1,0 +1,528 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  /* Visibility Toggles */
+  {%- if section.settings.show_on_mobile == false -%}
+    @media screen and (max-width: 749px) {
+      #shopify-section-{{ section.id }} { display: none !important; }
+    }
+  {%- endif -%}
+
+  {%- if section.settings.show_on_desktop == false -%}
+    @media screen and (min-width: 750px) {
+      #shopify-section-{{ section.id }} { display: none !important; }
+    }
+  {%- endif -%}
+
+  .shop-by-category-{{ section.id }} {
+    background-color: {{ section.settings.bg_color }};
+  }
+
+  .shop-by-category-{{ section.id }} .category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .shop-by-category-{{ section.id }} .category-heading-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
+  .shop-by-category-{{ section.id }} .category-accent-line {
+    display: {%- if section.settings.accent_line_enable -%}block{%- else -%}none{%- endif -%};
+    width: {{ section.settings.accent_width }}px;
+    height: {{ section.settings.accent_height }}px;
+    background-color: {{ section.settings.accent_color }};
+    margin-right: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .shop-by-category-{{ section.id }} .category-heading {
+    margin: 0;
+    font-size: {{ section.settings.heading_font_size_mobile }}px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: {{ section.settings.heading_color }};
+  }
+
+  @media screen and (min-width: 750px) {
+    .shop-by-category-{{ section.id }} .category-heading {
+      font-size: {{ section.settings.heading_font_size }}px;
+    }
+  }
+
+  .shop-by-category-{{ section.id }} .view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: {{ section.settings.view_all_padding_v }}px {{ section.settings.view_all_padding_h }}px;
+    border: 1px solid {{ section.settings.accent_color }};
+    border-radius: 50px;
+    color: {{ section.settings.accent_color }};
+    text-decoration: none;
+    font-size: {{ section.settings.view_all_font_size }}px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+
+  @media screen and (max-width: 749px) {
+    .shop-by-category-{{ section.id }} .view-all-btn {
+      padding: {{ section.settings.view_all_padding_v_mobile }}px {{ section.settings.view_all_padding_h_mobile }}px;
+      font-size: {{ section.settings.view_all_font_size_mobile }}px;
+    }
+  }
+
+  .shop-by-category-{{ section.id }} .view-all-btn:hover {
+    background-color: {{ section.settings.accent_color }};
+    color: #ffffff;
+  }
+
+  .shop-by-category-{{ section.id }} .view-all-btn svg {
+    margin-left: 6px;
+    width: 12px;
+    height: 12px;
+  }
+
+  .shop-by-category-{{ section.id }} .category-grid {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+  }
+
+  .shop-by-category-{{ section.id }} .category-grid::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+  }
+
+  .shop-by-category-{{ section.id }} .category-card {
+    {%- if section.settings.mobile_peek -%}
+      flex: 0 0 calc(100% / ({{ section.settings.items_per_row_mobile | minus: 0.9 }}) - 12px);
+    {%- else -%}
+      flex: 0 0 calc(100% / {{ section.settings.items_per_row_mobile }} - 12px);
+    {%- endif -%}
+    position: relative;
+    border-radius: {{ section.settings.card_border_radius }}px;
+    overflow: hidden;
+    height: {{ section.settings.card_height_mobile }}px;
+    background-color: #f1f1f1;
+    display: block;
+    text-decoration: none;
+  }
+
+  .shop-by-category-{{ section.id }} .category-card-image {
+    width: 100%;
+    height: 70%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .shop-by-category-{{ section.id }} .category-card:hover .category-card-image {
+    transform: scale(1.1);
+  }
+
+  .shop-by-category-{{ section.id }} .category-card-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: {{ section.settings.label_bg_color }};
+    padding: 12px 10px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .shop-by-category-{{ section.id }} .category-card-title {
+    margin: 0;
+    color: {{ section.settings.label_text_color }};
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  @media screen and (min-width: 480px) and (max-width: 749px) {
+    .shop-by-category-{{ section.id }} .category-card {
+      flex: 0 0 calc(50% - 12px);
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .shop-by-category-{{ section.id }} .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: visible;
+    }
+
+    .shop-by-category-{{ section.id }} .category-card {
+      height: {{ section.settings.card_height }}px;
+    }
+
+    .shop-by-category-{{ section.id }} .category-card-title {
+      font-size: 16px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="shop-by-category-{{ section.id }} section-{{ section.id }}-padding">
+  <div class="page-width">
+    <div class="category-header">
+      <div class="category-heading-wrapper">
+        {%- if section.settings.accent_line_enable -%}
+          <div class="category-accent-line"></div>
+        {%- endif -%}
+        <h2 class="category-heading">{{ section.settings.heading | escape }}</h2>
+      </div>
+      {%- if section.settings.show_view_all and section.settings.view_all_link != blank -%}
+        <a href="{{ section.settings.view_all_link }}" class="view-all-btn">
+          {{ section.settings.view_all_text | escape }}
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="category-grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign collection = block.settings.collection
+          assign title = block.settings.custom_label | default: collection.title | default: 'Collection'
+          assign image = block.settings.custom_image | default: collection.featured_image
+        -%}
+        <a href="{{ collection.url | default: '#' }}" class="category-card" {{ block.shopify_attributes }}>
+          {%- if image != blank -%}
+            {{ image | image_url: width: 800 | image_tag: loading: 'lazy', class: 'category-card-image' }}
+          {%- else -%}
+            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg category-card-image' }}
+          {%- endif -%}
+          <div class="category-card-label">
+            <h3 class="category-card-title">{{ title | escape }}</h3>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Shop by Category",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading Settings"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "min": 18,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Font Size (Desktop)",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_mobile",
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Font Size (Mobile)",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Accent Line"
+    },
+    {
+      "type": "checkbox",
+      "id": "accent_line_enable",
+      "label": "Enable Accent Line",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color",
+      "default": "#E31E24"
+    },
+    {
+      "type": "range",
+      "id": "accent_width",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Accent Line Width",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "accent_height",
+      "min": 10,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Accent Line Height",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "View All Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show View All Button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "Button Text",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "range",
+      "id": "view_all_font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "view_all_font_size_mobile",
+      "min": 8,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font Size (Mobile)",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "view_all_padding_v",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Vertical Padding (Desktop)",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "view_all_padding_h",
+      "min": 5,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Horizontal Padding (Desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "view_all_padding_v_mobile",
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "unit": "px",
+      "label": "Vertical Padding (Mobile)",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "view_all_padding_h_mobile",
+      "min": 5,
+      "max": 25,
+      "step": 1,
+      "unit": "px",
+      "label": "Horizontal Padding (Mobile)",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Card Settings"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Border Radius",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_height",
+      "min": 200,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "label": "Card Height (Desktop)",
+      "default": 380
+    },
+    {
+      "type": "range",
+      "id": "card_height_mobile",
+      "min": 80,
+      "max": 400,
+      "step": 5,
+      "unit": "px",
+      "label": "Card Height (Mobile)",
+      "default": 140
+    },
+    {
+      "type": "range",
+      "id": "items_per_row_mobile",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Items per row (Mobile)",
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_peek",
+      "label": "Enable Mobile Carousel Peek",
+      "info": "Partially shows the next card to indicate scrollability",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "label_bg_color",
+      "label": "Label Background Color",
+      "default": "rgba(0,0,0,0.9)"
+    },
+    {
+      "type": "color",
+      "id": "label_text_color",
+      "label": "Label Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Visibility"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_desktop",
+      "label": "Show on Desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_on_mobile",
+      "label": "Show on Mobile",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Custom Image",
+          "info": "Overrides collection featured image"
+        },
+        {
+          "type": "text",
+          "id": "custom_label",
+          "label": "Custom Label",
+          "info": "Overrides collection title"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop by Category",
+      "blocks": [
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" },
+        { "type": "collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}
